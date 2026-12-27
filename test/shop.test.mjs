@@ -32,7 +32,8 @@ test('100 unique pulls, changing odds, exact offer and partner economics, exhaus
   }
   assert.equal(ids.size, 100)
   assert.equal(db.state().owner.partner, 337500)
-  assert.equal(db.state().owner.profit, 82500)
+  assert.equal(db.state().owner.profit, 106000)
+  assert.equal(db.state().owner.ads, 1000)
   assert.throws(() => run('buy'), /sold out/)
 })
 
@@ -46,7 +47,10 @@ test('an accepted offer is final, withdrawal is only a transfer', t => {
   const sale = run('sell', id)
   assert.equal(sale.balance, 22000)
   assert.equal(sale.owner.partner, 0)
-  assert.equal(sale.owner.profit, -17800)
+  assert.equal(sale.owner.profit, -18655)
+  assert.equal(sale.owner.partnerFees, 250)
+  assert.equal(sale.owner.checkoutFees, 230)
+  assert.equal(sale.owner.payoutFees, 50)
   for (const action of ['ship','vault','sell']) assert.throws(() => run(action,id))
   const payout = run('withdraw')
   assert.equal(payout.balance, 0)
@@ -57,19 +61,20 @@ test('an accepted offer is final, withdrawal is only a transfer', t => {
   assert.equal(db.state().history.length, 3)
 })
 
-test('both shipping routes charge postage once and do not change profit', t => {
+test('both shipping routes pass through postage with a separate processing fee', t => {
   const { run } = fixture(t, size => size - 1)
   const first = run('buy').orders[0].card.id
   run('vault', first)
   assert.throws(() => run('sell', first))
   const one = run('ship', first)
-  assert.equal(one.owner.profit, 1950)
+  assert.equal(one.owner.profit, 1125)
   assert.throws(() => run('ship', first))
   const second = run('buy').orders[0].card.id
   const two = run('ship', second)
-  assert.equal(two.owner.profit, 3900)
+  assert.equal(two.owner.profit, 3250)
   assert.equal(two.owner.partner, 4500)
-  assert.equal(two.owner.shipping, 1600)
+  assert.equal(two.owner.shipping, 2000)
+  assert.equal(two.owner.checkoutFees, 600)
   assert.throws(() => run('sell', second))
 })
 

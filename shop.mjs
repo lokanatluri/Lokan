@@ -24,7 +24,10 @@ const stock = editions.flatMap(([name, sport, finish, grade, value, count]) =>
     art: name.split(' ')[1].toLowerCase(), offer: value * 80 / 100,
     partnerCost: value * 75 / 100,
   })))
-const terms = { price: 5000, shipping: 800, payment: 175, handling: 125, ads: 500 }
+const terms = {
+  price: 5000, shipping: 1000, payment: 230, shippingPayment: 70, opening: 200,
+  handling: 50, payout: 50, disputes: 50, support: 75, ads: 1000,
+}
 
 function summarize(remaining) {
   const tiers = [3000, 5500, 10000, 27500].map(value => ({
@@ -61,18 +64,23 @@ function snapshot(events) {
   }
   const completed = orders.filter(o => o.status !== 'pending')
   const kept = completed.filter(o => o.status !== 'sell')
-  const offers = completed.filter(o => o.status === 'sell').reduce((s, o) => s + o.card.offer, 0)
+  const sold = completed.filter(o => o.status === 'sell')
+  const offers = sold.reduce((s, o) => s + o.card.offer, 0)
   const partner = kept.reduce((s, o) => s + o.card.partnerCost, 0)
-  const shipping = kept.filter(o => o.status === 'ship').length * terms.shipping
+  const shipped = kept.filter(o => o.status === 'ship').length
+  const shipping = shipped * terms.shipping
   const sales = completed.length * terms.price
-  const fees = completed.length * (terms.payment + terms.handling)
-  const ads = completed.length * terms.ads
+  const partnerFees = completed.length * terms.opening + sold.length * terms.handling
+  const checkoutFees = completed.length * terms.payment + shipped * terms.shippingPayment
+  const payoutFees = sold.length * terms.payout
+  const other = completed.length * (terms.disputes + terms.support)
+  const ads = completed.length ? terms.ads : 0 // One shared demo buyer, not one new buyer per order.
   return {
     revision: events.length, terms, pool: summarize([...remaining.values()]),
     orders: orders.reverse(), history: events.reverse(), balance: offers - withdrawn,
     owner: {
-      sales, shipping, partner, offers, withdrawn, fees, ads,
-      profit: sales - partner - offers - fees - ads,
+      sales, shipping, partner, offers, withdrawn, partnerFees, checkoutFees, payoutFees, other, ads,
+      profit: sales - partner - offers - partnerFees - checkoutFees - payoutFees - other - ads,
     },
   }
 }

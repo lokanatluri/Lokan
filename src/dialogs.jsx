@@ -1,16 +1,18 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import {
-  ArrowLeft, ArrowRight, Banknote, Check, CreditCard, Landmark, LayoutDashboard, Lock,
+  ArrowLeft, ArrowRight, Banknote, CreditCard, Landmark, LayoutDashboard, Lock,
   MapPin, ShieldCheck, Truck, Vault, Wallet, X,
 } from 'lucide-react'
-import { Odds, Row, Slab, chance, grade, money, useShop } from './common'
+import { Odds, Row, Slab, chance, grade, money, rarity, useShop } from './common'
+import { Opening, Receipt } from './opening'
+import { tilt, useStill } from './prism'
 
 function Details({ card, compact = false }) {
-  return <div className={compact ? 'summary' : 'detail'}>
+  return <div className={compact ? 'summary' : 'detail'} {...tilt}>
     {card ? <Slab card={card} /> : <img src="/pack.webp" alt="" />}
     <div>
       <h3>{card?.name ?? 'All-Star Mix'}</h3>
-      <p>{card ? `${card.sport} · ${card.finish} · ${grade(card)}` : 'Series 01 · 1 graded card'}</p>
+      <p>{card ? `${rarity(card)} · ${card.sport} · ${card.finish} · ${grade(card)}` : 'Series 01 · 1 graded card'}</p>
     </div>
   </div>
 }
@@ -104,7 +106,7 @@ function Success({ action, card }) {
     withdraw: ['Withdrawal complete', `${money(-history[0].amount)} moved to your demo bank. No real funds were transferred.`, 'activity', 'View activity'],
   }[action]
   return <div className="success">
-    <Check size={36} />
+    <Receipt action={action} card={card} />
     <h3>{title}</h3><p>{message}</p>
     {href ? <a className="primary" href={`#${href}`} onClick={() => open(null)}>{label}</a> :
       <button className="primary" onClick={() => open('wallet')}>{label}</button>}
@@ -120,23 +122,34 @@ const titles = {
 }
 
 export function Dialog() {
-  const { modal: { type, card, result }, shop: { pool, orders }, open, busy } = useShop()
+  const { modal: { type, card, result, opening }, shop: { pool, orders }, open, busy } = useShop()
   const ref = useRef(null)
+  const still = useStill()
+  const [playing, setPlaying] = useState(!!opening && !still)
   useEffect(() => {
     const node = ref.current
     node.showModal()
     return () => node.close()
   }, [])
+  useEffect(() => {
+    if (!playing) return
+    if (still) { setPlaying(false); return }
+    const timer = setTimeout(() => setPlaying(false), 4100)
+    return () => clearTimeout(timer)
+  }, [playing, still])
   const back = ['sell', 'vault', 'ship'].includes(type)
     ? (orders.some(o => o.card.id === card.id && o.status === 'vault') ? 'owned' : 'reveal')
     : type === 'withdraw' ? 'wallet' : null
-  return <dialog aria-label={titles[type]} ref={ref}
-    onCancel={e => { e.preventDefault(); if (!busy) open(null) }}
+  return <dialog aria-label={playing ? 'Opening pack' : titles[type]} ref={ref}
+    className={playing ? 'projector' : ''} data-rarity={card && rarity(card)}
+    onCancel={e => { e.preventDefault(); if (playing) setPlaying(false); else if (!busy) open(null) }}
     onClick={e => { if (e.target === ref.current && !busy) open(null) }}>
-    <div className={`sheet ${type}`} aria-busy={busy}>
+    {playing ? <Opening card={card} finish={() => setPlaying(false)} /> :
+    <div className={`sheet ${type}`} aria-busy={busy} {...tilt}>
       <header>
         {back && <button aria-label="Back" onClick={() => open(back, card)}><ArrowLeft /></button>}
         <h2>{titles[type]}</h2>
+        {type === 'reveal' && <span className="tier">{rarity(card)}</span>}
         <button aria-label="Close" onClick={() => open(null)}><X size={21} /></button>
       </header>
       {type === 'odds' && <>
@@ -163,6 +176,6 @@ export function Dialog() {
         <p>Everyone using this local demo shares the same collection and can see the owner view.</p>
       </>}
       {type === 'error' && <><p role="alert">{result}</p><button className="primary" onClick={() => location.reload()}>Refresh shop</button></>}
-    </div>
+    </div>}
   </dialog>
 }

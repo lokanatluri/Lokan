@@ -1,3 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 34" fill="#ef382e">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 34" fill="url(#prism)">
+  <linearGradient id="prism" x1=".2" y1="0" x2=".8" y2="1">
+    <stop stop-color="#b7fff2"/><stop offset=".4" stop-color="#54e9ff"/>
+    <stop offset=".7" stop-color="#758bff"/><stop offset="1" stop-color="#e097ff"/>
+  </linearGradient>
   <path d="M0 30 11 4h8L8 30zm11 0L22 4h8L19 30zm11 0L33 4h8L30 30z"/>
 </svg>

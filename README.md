@@ -25,6 +25,21 @@ To try a separate batch without touching the saved one, use
   wallet balances, withdrawals, stock and estimated profit. The calculator link
   is a separate planning tool; changing its inputs does not change the demo.
 
+## Glass and motion
+
+Move a pointer or drag across the pack to bend the vapor, tilt the stack and
+move the foil highlights. The canvas warps an original texture through a flow
+field and samples it through moving lenses. The app stops drawing the hero
+when it is offscreen or a dialog is open. After repeated slow frames it sheds
+extra shadows and layers for the rest of the visit.
+
+After a confirmed purchase, the foil tears open and the card turns over. Core
+($30), Prism ($55), Rare ($100) and Legendary ($275) are visual names for the
+existing value groups. The golden effects on the last two tiers are driven by
+the assigned card, never the other way around. **Skip opening** or Escape
+shows the same card immediately. The device's reduced-motion setting bypasses
+the film, continuous movement and tilt entirely.
+
 ## Inventory and money
 
 Series 01 has 100 unique serials across 12 original card designs. The starting
@@ -56,5 +71,6 @@ This is not a real-money system and should not be exposed publicly.
 `npm test` runs the full 100-card batch and checks all decisions, balances,
 duplicate actions, changing odds, sale exhaustion and restart recovery.
 `npm run e2e` uses installed Google Chrome with Playwright and an isolated
-in-memory server on port 3049. It exercises desktop and mobile flows and races
-concurrent requests without touching demo stock.
+in-memory server on port 3049. It exercises desktop and mobile flows, reduced
+motion, a fixed rare-card animation fixture and concurrent requests without
+touching demo stock.

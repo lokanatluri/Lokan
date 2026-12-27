@@ -2,22 +2,30 @@
 @import './panels.css';
 
 :root {
-  --ink: #101e36;
-  --muted: #5c6778;
-  --line: #dbe0e7;
-  --red: #ed392e;
+  --ink: #f6f9ff;
+  --muted: #adb9d2;
+  --line: #b0cbff2c;
+  --aqua: #74eeff;
+  --glass: inset 0 1px #e9f7ff47, inset 0 -1px #8498ff26, 0 16px 45px #0305113d;
   --display: 'Barlow Condensed', Impact, sans-serif;
   font-family: 'Inter Variable', Arial, sans-serif;
   color: var(--ink);
-  background: #f8f9fb;
+  background: #080b17;
+  color-scheme: dark;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
 }
 * { box-sizing: border-box }
 body, h1, h2, h3, p { margin: 0 }
 body:has(dialog[open]) { overflow: hidden }
-#root { display: flex; flex-direction: column; min-height: 100dvh }
+#root {
+  display: flex; flex-direction: column; min-height: 100dvh;
+  background: radial-gradient(ellipse 60% 540px at 90% 570px, #4b247c42, transparent),
+    radial-gradient(ellipse 50% 540px at 0 580px, #135d7c2e, transparent);
+}
 main { flex: 1 }
+main > .page { animation: enter .35s ease-out }
+@keyframes enter { from { opacity: .2; transform: translateY(14px) } }
 a, button, summary { cursor: pointer; -webkit-tap-highlight-color: transparent }
 button, a {
   color: inherit; font: inherit; text-decoration: none; border: 0; background: none;
@@ -36,13 +44,26 @@ h3 { font-size: 18px; letter-spacing: -.035em; font-weight: 750 }
 .wrap { width: min(89%, 1216px); margin: 0 auto }
 .primary, .outline {
   display: inline-flex; min-height: 50px; padding: 0 23px; font-size: 15px;
-  gap: 10px; border-radius: 10px; font-weight: 700; letter-spacing: -.015em;
+  gap: 10px; border-radius: 100px; font-weight: 700; letter-spacing: -.015em;
+  position: relative; overflow: hidden;
 }
-.primary { background: var(--red); color: white; box-shadow: 0 2px 3px #59040012 }
-.primary:not(:disabled):hover { background: #d52a20; transform: translateY(-1px) }
-.outline { border: 1px solid #cfd5df; background: white }
-.outline:hover { background: #f4f5f8; border-color: #a8b0bd }
-.link:hover, .section-title a:hover, footer a:hover, .page > a:hover { color: #d52a20 }
+.primary {
+  background: radial-gradient(ellipse 68% 38% at 60% 100%, #fff9, transparent),
+    linear-gradient(108deg, #b3fff6, #5de9ff 54%, #a9baff);
+  color: #09192e; box-shadow: inset 0 2px 2px #fffd, inset 0 -3px 3px #465dcc77,
+    0 0 23px #58dfff42, 0 6px 20px #1218573b;
+}
+.primary::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; transform: translateX(-130%);
+  background: linear-gradient(110deg, transparent 30%, #fff8, transparent 70%);
+  animation: glint 5s ease-in-out infinite;
+}
+@keyframes glint { 0%, 55% { transform: translateX(-130%) } 90%, 100% { transform: translateX(130%) } }
+.primary:not(:disabled):hover { transform: translateY(-2px); box-shadow: inset 0 2px 3px white, 0 5px 32px #52dcff83 }
+.outline { border: 1px solid #a7c5ff50; background: linear-gradient(115deg,#b5deff17,#e0ecff0b); box-shadow: var(--glass) }
+.outline:hover { background: #abe7ff24; border-color: #c2e0ff9b }
+.primary:not(:disabled):active, .outline:active { transform: scale(.955) }
+.link:hover, .section-title a:hover, footer a:hover, .page > a:hover { color: var(--aqua) }
 .link, .section-title a, footer a, .page > a, .brand, .avatar, .balance, .panel a {
   min-height: 44px;
 }
@@ -50,21 +71,23 @@ h3 { font-size: 18px; letter-spacing: -.035em; font-weight: 750 }
 .section-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px }
 .section-title h2::before {
   content: ''; width: 10px; height: .7em; margin-left: 5px; transform: skew(-19deg);
-  background: linear-gradient(90deg, var(--red) 40%, transparent 40% 60%, var(--red) 60%);
+  background: linear-gradient(90deg, var(--aqua) 40%, transparent 40% 60%, #a990ff 60%);
 }
-.mast { background: white; position: relative; z-index: 2; border-bottom: 1px solid #0e214013 }
+.mast { background: linear-gradient(112deg, #0c1122, #0b101ee8 60%, #171632ed); position: relative; z-index: 2; border-bottom: 1px solid var(--line) }
 .mast .wrap { display: flex; align-items: center; height: 76px; gap: 16px }
 .brand { font-weight: 950; font-size: 30px; letter-spacing: -.065em; text-transform: uppercase; gap: 2px; transform: skew(-10deg) }
 .brand img { width: 40px; transform: skew(10deg) }
 .demo { font: 700 10px/1 'Inter Variable', sans-serif; letter-spacing: .08em; text-transform: uppercase;
   padding: 5px 7px; border: 1px solid var(--line); color: var(--muted); border-radius: 5px; margin-left: -5px }
 nav { align-self: stretch; display: flex; gap: clamp(18px, 3.2vw, 46px); margin: 0 auto }
-nav a { color: #596476; position: relative }
+nav a { color: var(--muted); position: relative }
 nav a[aria-current], nav a:hover { color: var(--ink) }
-nav a[aria-current]::after { content: ''; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--red); border-radius: 2px 2px 0 0 }
-.balance { border-radius: 10px; border: 1px solid var(--line); padding: 0 15px; height: 40px; font-weight: 700 }
-.avatar span { background: var(--ink); color: white; width: 39px; height: 39px; display: grid; place-items: center; border-radius: 50%; font-size: 13px }
-.balance:hover, .avatar:hover { box-shadow: 0 0 0 3px #0d2b5410; border-radius: 10px }
+nav a[aria-current] svg { color: var(--aqua) }
+nav a[aria-current]::after { content: ''; position: absolute; inset: auto 0 -1px; height: 3px; background: linear-gradient(90deg,var(--aqua),#b7aaff); box-shadow: 0 0 15px #5edfff88; border-radius: 2px 2px 0 0 }
+.balance { border-radius: 40px; border: 1px solid var(--line); padding: 0 17px; height: 40px; font-weight: 700; background: #a6c3ff0b; box-shadow: var(--glass) }
+.balance svg { color: var(--aqua) }
+.avatar span { background: radial-gradient(at 20% 0, #a8fffa, #5178b2 28%, #2a2750 62%, #bb80fb); border: 1px solid #bdd8ff7a; color: white; width: 39px; height: 39px; display: grid; place-items: center; border-radius: 50%; font-size: 13px }
+.balance:hover, .avatar:hover { filter: brightness(1.25) }
 footer.wrap { padding: 26px 0 38px; border-top: 1px solid var(--line); color: var(--muted); display: flex; justify-content: space-between; gap: 16px; align-items: center; font-size: 13px }
 footer a { white-space: nowrap }
 @media (max-width: 920px) {
@@ -86,7 +109,7 @@ footer a { white-space: nowrap }
   .balance { height: 34px; font-size: 13px; gap: 6px; padding: 0 9px; margin-left: auto }
   .balance svg { width: 16px }
   .avatar span { width: 34px; height: 34px; font-size: 12px }
-  nav { position: fixed; inset: auto 0 0; background: white; border-top: 1px solid var(--line);
+  nav { position: fixed; inset: auto 0 0; background: #0a0d1af5; border-top: 1px solid var(--line);
     height: calc(64px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); gap: 0 }
   nav a { flex: 1; font-size: 11px; flex-direction: column; gap: 4px }
   nav a[aria-current]::after { top: -1px; bottom: auto; left: 26%; right: 26%; border-radius: 0 0 2px 2px }

@@ -95,7 +95,7 @@ function App() {
         return
       }
       setShop(data)
-      setModal(action === 'buy' ? { type: 'reveal', card: data.orders[0].card } :
+      setModal(action === 'buy' ? { type: 'reveal', card: data.orders[0].card, opening: true } :
         { type: 'success', result: action, card: modal.card })
     } catch {
       setModal({ type: 'error', result: 'We couldn’t verify the result. Refresh and check Activity before trying again.' })

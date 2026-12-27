@@ -4,27 +4,33 @@ import {
   History, Landmark, PackageOpen, ShieldCheck, Star, Truck, Vault,
 } from 'lucide-react'
 import { Cards, Odds, PurchaseButtons, Row, Slab, date, grade, money, statuses, useShop } from './common'
+import { Pack, Vapor, tilt } from './prism'
 
 function Product({ cards }) {
-  return <div className="product" aria-hidden="true">
+  return <div className="product" aria-hidden="true" {...tilt}>
+    <div className="orbit" />
+    <div className="orbit second" />
     <div className="fan">
       <Slab card={cards[0]} />
       <Slab card={cards[1]} />
-      <img src="/pack.webp" alt="" />
+      <Pack />
     </div>
+    <div className="flints">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{
+      left: `${(i*43)%102}%`, top: `${(i*71+9)%98}%`, animationDelay: `${-.41*i}s`,
+    }} />)}</div>
   </div>
 }
 
 export function Storefront() {
-  const { shop: { pool }, open } = useShop()
+  const { shop: { pool }, open, modal } = useShop()
   return <>
     <section className="hero">
-      <div className="stripes" />
+      <Vapor paused={!!modal} />
       <div className="wrap banner">
         <div className="pitch">
           <div className="kicker"><span><Star size={13} fill="currentColor" /> Series 01</span>
             <i />{pool.total} {pool.total === 1 ? 'pack' : 'packs'} left</div>
-          <h1>All-Star Mix</h1>
+          <h1>All-Star <span>Mix</span></h1>
           <p>One graded card per pack. Basketball, football &amp; baseball.</p>
           <div className="metrics">
             {[[pool.floor, 'Floor'], [pool.average, 'Avg. value'], [pool.ceiling, 'Ceiling']].map(([value, label]) =>
